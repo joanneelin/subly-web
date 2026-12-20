@@ -12,6 +12,7 @@ const supabase = createClient(url, key, { auth: { persistSession: false } })
 const DEMO = [
   {
     email: 'demo-chestnut@example.com',
+    photos: ['YDLDyqibZmU', 'dEuvqNbwRuw', 'KUG5LLnuTbo'],
     full_name: 'Maya Chen',
     school_year: 'Junior',
     major: 'Economics',
@@ -37,6 +38,7 @@ const DEMO = [
   },
   {
     email: 'demo-mark@example.com',
+    photos: ['f_mWO1Spf4w', '43vHzsfrmxk', 'tCP55pYoiJg'],
     full_name: 'Jordan Patel',
     school_year: 'Senior',
     major: 'Computer Science',
@@ -62,6 +64,7 @@ const DEMO = [
   },
   {
     email: 'demo-standard@example.com',
+    photos: ['gREquCUXQLI', 'BgXYRXCWye4', 'QzecCfjTUug'],
     full_name: 'Sofia Ramirez',
     school_year: 'Sophomore',
     major: 'Nursing',
@@ -87,6 +90,38 @@ const DEMO = [
   },
 ]
 
+const BUCKET = 'listing-photos'
+
+async function ensureBucket() {
+  const { data } = await supabase.storage.getBucket(BUCKET)
+  if (data) return
+  const { error } = await supabase.storage.createBucket(BUCKET, {
+    public: true,
+    fileSizeLimit: '10MB',
+    allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+  })
+  if (error) throw error
+}
+
+// Copies a free-license Unsplash photo (by photo id) into Supabase storage,
+// since next.config only allows images served from Supabase storage.
+async function uploadPhoto(unsplashId) {
+  const path = `demo/${unsplashId}.jpg`
+  const existing = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+  if ((await fetch(existing, { method: 'HEAD' })).ok) return existing
+
+  const meta = await (await fetch(`https://unsplash.com/napi/photos/${unsplashId}`)).json()
+  if (!meta?.urls?.raw) throw new Error(`Unsplash photo ${unsplashId} not found`)
+  const res = await fetch(`${meta.urls.raw}&w=1600&q=80&fm=jpg&fit=crop&ar=4:3`)
+  if (!res.ok) throw new Error(`Download failed for ${unsplashId}: ${res.status}`)
+  const body = Buffer.from(await res.arrayBuffer())
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, body, { contentType: 'image/jpeg', upsert: true })
+  if (error) throw error
+  return existing
+}
+
 async function findOrCreateUser(email) {
   const { data, error } = await supabase.auth.admin.createUser({ email, email_confirm: true })
   if (!error) return data.user.id
@@ -100,8 +135,12 @@ async function findOrCreateUser(email) {
   }
 }
 
+await ensureBucket()
+
 for (const d of DEMO) {
   const id = await findOrCreateUser(d.email)
+  const image_urls = []
+  for (const p of d.photos) image_urls.push(await uploadPhoto(p))
 
   const { error: pErr } = await supabase.from('profiles').upsert({
     id,
@@ -119,9 +158,9 @@ for (const d of DEMO) {
 
   const { data: l, error: lErr } = await supabase
     .from('listings')
-    .insert({ ...d.listing, user_id: id, active: true })
+    .insert({ ...d.listing, image_urls, user_id: id, active: true })
     .select('id, title')
     .single()
   if (lErr) throw lErr
-  console.log(`✓ ${d.full_name}: ${l.title} (${l.id})`)
+  console.log(`✓ ${d.full_name}: ${l.title} (${image_urls.length} photos)`)
 }
