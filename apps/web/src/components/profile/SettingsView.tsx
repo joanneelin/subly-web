@@ -14,6 +14,7 @@ import type { Profile, RenterPreferences, Listing, Amenity, UnitType } from '@su
 
 interface SettingsViewProps {
   profile: Profile | null
+  email: string
   renterPrefs: RenterPreferences | null
   listings: Listing[]
   defaultTab?: Tab
@@ -22,7 +23,7 @@ interface SettingsViewProps {
 
 type Tab = 'profile' | 'preferences' | 'listings'
 
-export function SettingsView({ profile, renterPrefs, listings: initialListings, defaultTab = 'profile', tabs: allowedTabs }: SettingsViewProps) {
+export function SettingsView({ profile, email, renterPrefs, listings: initialListings, defaultTab = 'profile', tabs: allowedTabs }: SettingsViewProps) {
   const supabase = createClient()
   const [tab, setTab] = useState<Tab>(defaultTab)
   const [listings, setListings] = useState(initialListings)
@@ -133,7 +134,7 @@ export function SettingsView({ profile, renterPrefs, listings: initialListings, 
           />
           <div className="pt-2">
             <p className="text-sm text-gray-500 mb-2">
-              Email: <strong>{profile?.school_email}</strong>
+              Email: <strong>{email}</strong>
               {profile?.verified && <Badge variant="success" className="ml-2">Verified</Badge>}
             </p>
           </div>

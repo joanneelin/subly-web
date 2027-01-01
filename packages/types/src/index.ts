@@ -32,7 +32,6 @@ export interface Profile {
   role: UserRole[]
   full_name: string
   avatar_url: string | null
-  school_email: string
   school_year: SchoolYear | null
   major: string | null
   verified: boolean

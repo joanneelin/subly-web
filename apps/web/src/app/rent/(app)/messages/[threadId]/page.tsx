@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
+import { PROFILE_COLUMNS } from '@/lib/profiles'
 import { MessageThread } from '@/components/messages/MessageThread'
 
 export default async function RenterThreadPage({ params }: { params: Promise<{ threadId: string }> }) {
@@ -9,7 +10,7 @@ export default async function RenterThreadPage({ params }: { params: Promise<{ t
 
   const { data: thread } = await supabase
     .from('threads')
-    .select(`*, lister:profiles!threads_lister_id_fkey(*), renter:profiles!threads_renter_id_fkey(*), listing:listings(id, title, rent, image_urls)`)
+    .select(`*, lister:profiles!threads_lister_id_fkey(${PROFILE_COLUMNS}), renter:profiles!threads_renter_id_fkey(${PROFILE_COLUMNS}), listing:listings(id, title, rent, image_urls)`)
     .eq('id', threadId)
     .single()
 

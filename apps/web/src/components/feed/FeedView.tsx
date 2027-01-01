@@ -13,10 +13,12 @@ interface FeedViewProps {
   profile: Profile | null
   isLister: boolean
   isGuest?: boolean
+  /** Without preferences there's nothing to match on, so scores are hidden */
+  hasPreferences?: boolean
   fixedTab?: 'renter' | 'lister'
 }
 
-export function FeedView({ profile, isLister, isGuest = false, fixedTab }: FeedViewProps) {
+export function FeedView({ profile, isLister, isGuest = false, hasPreferences = true, fixedTab }: FeedViewProps) {
   const supabase = createClient()
   const [activeTab, setActiveTab] = useState<'renter' | 'lister'>(fixedTab ?? 'renter')
   const [items, setItems] = useState<any[]>([])
@@ -58,7 +60,7 @@ export function FeedView({ profile, isLister, isGuest = false, fixedTab }: FeedV
       ])
 
       error = rpcRes.error
-      const others: any[] = rpcRes.data ?? []
+      const others: any[] = (rpcRes.data ?? []).map((l: any) => hasPreferences ? l : { ...l, match_score: null })
       const own: any[] = (ownRes.data ?? []).map((l: any) => ({ ...l, match_score: null }))
       const othersIds = new Set(others.map((d: any) => d.id))
       // Own listings first, then others (deduplicated in case SQL was already patched)
@@ -102,7 +104,7 @@ export function FeedView({ profile, isLister, isGuest = false, fixedTab }: FeedV
     }
 
     setLoading(false)
-  }, [profile, isGuest, activeTab, page, supabase])
+  }, [profile, isGuest, hasPreferences, activeTab, page, supabase])
 
   useEffect(() => {
     setPage(0)
@@ -132,7 +134,9 @@ export function FeedView({ profile, isLister, isGuest = false, fixedTab }: FeedV
             {activeTab === 'renter'
               ? isGuest
                 ? 'Browse available listings. Sign up to save places and message hosts.'
-                : 'Browse available listings matched to your preferences.'
+                : hasPreferences
+                  ? 'Browse available listings matched to your preferences.'
+                  : 'Browse available listings. Add your preferences in Settings to see how well each one fits.'
               : 'Renters looking for places like yours.'}
           </p>
         </div>

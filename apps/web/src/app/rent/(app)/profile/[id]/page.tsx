@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
+import { PROFILE_COLUMNS } from '@/lib/profiles'
 import { ListingProfileView } from '@/components/profile/ListingProfileView'
 
 export default async function RenterProfilePage({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<{ listing?: string }> }) {
@@ -10,7 +11,7 @@ export default async function RenterProfilePage({ params, searchParams }: { para
 
   // Guests can't read profiles (the database only shows them to signed-in users), just the listing
   const { data: profile } = user
-    ? await supabase.from('profiles').select('*').eq('id', id).single()
+    ? await supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', id).single()
     : { data: null }
   if (user && !profile) notFound()
 

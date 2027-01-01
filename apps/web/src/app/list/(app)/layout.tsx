@@ -8,7 +8,7 @@ export default async function HostLayout({ children }: { children: React.ReactNo
   if (!user) redirect('/sign-in?next=/list/dashboard')
 
   const [{ data: profile }, { data: prefs }] = await Promise.all([
-    supabase.from('profiles').select('full_name, school_email').eq('id', user.id).single(),
+    supabase.from('profiles').select('full_name').eq('id', user.id).single(),
     supabase.from('renter_preferences').select('id').eq('user_id', user.id).maybeSingle(),
   ])
 
@@ -16,7 +16,7 @@ export default async function HostLayout({ children }: { children: React.ReactNo
     <div className="min-h-screen bg-gray-50">
       <HostNav
         name={profile?.full_name ?? ''}
-        email={profile?.school_email ?? user.email ?? ''}
+        email={user.email ?? ''}
         hasRenterAccount={!!prefs}
       />
       <main className="md:ml-60 pb-20 md:pb-0 min-h-screen">

@@ -20,6 +20,7 @@ export function MessageThread({ thread, initialMessages, currentUserId, otherUse
   const [messages, setMessages] = useState<Message[]>(initialMessages)
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
+  const [failed, setFailed] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export function MessageThread({ thread, initialMessages, currentUserId, otherUse
     e.preventDefault()
     if (!body.trim()) return
     setSending(true)
+    setFailed(false)
 
     const { data, error } = await supabase
       .from('messages')
@@ -60,6 +62,8 @@ export function MessageThread({ thread, initialMessages, currentUserId, otherUse
       // The live update can arrive first
       setMessages((prev) => prev.some((m) => m.id === data.id) ? prev : [...prev, data])
       setBody('')
+    } else {
+      setFailed(true)
     }
     setSending(false)
   }
@@ -113,6 +117,12 @@ export function MessageThread({ thread, initialMessages, currentUserId, otherUse
         })}
         <div ref={bottomRef} />
       </div>
+
+      {failed && (
+        <p role="alert" className="px-5 py-2 text-sm text-red-600 bg-white border-t">
+          Your message didn&apos;t send. Check your connection and try again.
+        </p>
+      )}
 
       {/* Input */}
       <form onSubmit={handleSend} className="flex items-center gap-3 px-4 py-3 bg-white border-t">

@@ -20,7 +20,7 @@ export default async function RenterLayout({ children }: { children: React.React
   }
 
   const [{ data: profile }, { data: prefs }, { data: listing }] = await Promise.all([
-    supabase.from('profiles').select('full_name, school_email').eq('id', user.id).single(),
+    supabase.from('profiles').select('full_name').eq('id', user.id).single(),
     supabase.from('renter_preferences').select('id').eq('user_id', user.id).maybeSingle(),
     supabase.from('listings').select('id').eq('user_id', user.id).limit(1).maybeSingle(),
   ])
@@ -32,7 +32,7 @@ export default async function RenterLayout({ children }: { children: React.React
     <div className="min-h-screen bg-gray-50">
       <RenterNav
         name={profile?.full_name ?? ''}
-        email={profile?.school_email ?? user.email ?? ''}
+        email={user.email ?? ''}
         hasHostAccount={!!listing}
       />
       <main className="md:ml-60 pb-20 md:pb-0 min-h-screen">

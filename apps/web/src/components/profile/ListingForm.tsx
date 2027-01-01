@@ -94,7 +94,7 @@ export function ListingForm({ userId, listing, onSuccess }: ListingFormProps) {
         quiet_hours: form.quiet_hours || null,
       },
       image_urls,
-      active: true,
+      active: listing?.active ?? true,
     }
 
     let data, err
