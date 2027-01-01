@@ -38,15 +38,6 @@ Each listing gets a score from 0 to 100%, worked out in the database (`get_rente
 
 The best matches come first. Hosts get a similar ranking of renters (`get_lister_feed`).
 
-## Who can see what
-
-Supabase row-level security enforces this in the database, not just in the pages:
-
-- Anyone can read active listings.
-- Only signed-in users can see who is hosting.
-- Saved listings are private to you, and conversations to the two people in them.
-- You can only edit your own listings and profile, and can't mark yourself as verified.
-
 ## Built with
 
 Next.js, TypeScript and Tailwind CSS for the site, Supabase for the database, sign-in and live messages, and Vercel for hosting. It's a Turborepo monorepo:
