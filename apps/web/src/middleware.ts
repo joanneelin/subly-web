@@ -3,17 +3,21 @@ import { createMiddlewareClient } from '@/lib/supabase/middleware'
 
 const AUTH_PATHS = ['/sign-in', '/sign-up', '/forgot-password', '/verify-email']
 
+// Anyone can browse listings. Messaging, saving and hosting still need an account.
+const GUEST_PATHS = ['/rent/feed', '/rent/profile']
+
 export async function middleware(request: NextRequest) {
   const { supabase, response } = createMiddlewareClient(request)
   const { data: { user } } = await supabase.auth.getUser()
 
-  const { pathname } = request.nextUrl
+  const { pathname, search } = request.nextUrl
   const isAuthPath = AUTH_PATHS.some((p) => pathname.startsWith(p))
-  const isPublic = pathname === '/' || isAuthPath
+  const isGuestPath = GUEST_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  const isPublic = pathname === '/' || isAuthPath || isGuestPath
 
   // Unauthenticated user trying to access protected route
   if (!user && !isPublic) {
-    const next = encodeURIComponent(pathname)
+    const next = encodeURIComponent(pathname + search)
     return NextResponse.redirect(new URL(`/sign-in?next=${next}`, request.url))
   }
 

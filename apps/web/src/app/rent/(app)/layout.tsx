@@ -1,11 +1,23 @@
 import { redirect } from 'next/navigation'
 import { createServerClient } from '@/lib/supabase/server'
 import { RenterNav } from '@/components/layout/RenterNav'
+import { GuestNav } from '@/components/layout/GuestNav'
 
 export default async function RenterLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createServerClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/sign-in?next=/rent/feed')
+
+  // Guests can browse. The middleware sends them to sign in for everything else under /rent.
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <GuestNav />
+        <main className="md:ml-60 pb-20 md:pb-0 min-h-screen">
+          {children}
+        </main>
+      </div>
+    )
+  }
 
   const [{ data: profile }, { data: prefs }, { data: listing }] = await Promise.all([
     supabase.from('profiles').select('full_name, school_email').eq('id', user.id).single(),

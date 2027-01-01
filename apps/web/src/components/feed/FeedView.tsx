@@ -11,10 +11,11 @@ import { FEED_PAGE_SIZE } from '@subletu/config'
 interface FeedViewProps {
   profile: Profile | null
   isLister: boolean
+  isGuest?: boolean
   fixedTab?: 'renter' | 'lister'
 }
 
-export function FeedView({ profile, isLister, fixedTab }: FeedViewProps) {
+export function FeedView({ profile, isLister, isGuest = false, fixedTab }: FeedViewProps) {
   const supabase = createClient()
   const [activeTab, setActiveTab] = useState<'renter' | 'lister'>(fixedTab ?? 'renter')
   const [items, setItems] = useState<any[]>([])
@@ -24,14 +25,24 @@ export function FeedView({ profile, isLister, fixedTab }: FeedViewProps) {
   const [filters, setFilters] = useState<FeedFilterState>({ maxPrice: '', unitType: '', genderPolicy: '', maxBudget: '' })
 
   const loadFeed = useCallback(async (reset = false) => {
-    if (!profile) return
+    if (!profile && !isGuest) return
     setLoading(true)
     const offset = reset ? 0 : page * FEED_PAGE_SIZE
 
     let data: any[] = []
     let error = null
 
-    if (activeTab === 'renter') {
+    if (!profile) {
+      // Guests have no preferences to match on, so show the newest listings
+      const res = await supabase
+        .from('listings')
+        .select('*')
+        .eq('active', true)
+        .order('created_at', { ascending: false })
+        .range(offset, offset + FEED_PAGE_SIZE - 1)
+      data = res.data ?? []
+      error = res.error
+    } else if (activeTab === 'renter') {
       // Run both fetches in parallel: own listings (direct table) + everyone else (RPC)
       const [ownRes, rpcRes] = await Promise.all([
         reset
@@ -75,11 +86,11 @@ export function FeedView({ profile, isLister, fixedTab }: FeedViewProps) {
     if (!error) {
       setItems((prev) => reset ? data : [...prev, ...data])
       setHasMore(data.length === FEED_PAGE_SIZE)
-      if (!reset) setPage((p) => p + 1)
+      setPage((p) => reset ? 1 : p + 1)
     }
 
     setLoading(false)
-  }, [profile, activeTab, page, supabase])
+  }, [profile, isGuest, activeTab, page, supabase])
 
   useEffect(() => {
     setPage(0)
@@ -107,7 +118,9 @@ export function FeedView({ profile, isLister, fixedTab }: FeedViewProps) {
           </h1>
           <p className="text-sm text-gray-500 mt-0.5">
             {activeTab === 'renter'
-              ? 'Browse available listings matched to your preferences.'
+              ? isGuest
+                ? 'Browse available listings. Sign up to save places and message hosts.'
+                : 'Browse available listings matched to your preferences.'
               : 'Renters looking for places like yours.'}
           </p>
         </div>

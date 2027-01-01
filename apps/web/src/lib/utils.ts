@@ -18,6 +18,7 @@ export function formatDate(dateStr: string): string {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'UTC', // dates have no time, so local time zones would show the day before in the US
   })
 }
 
@@ -27,4 +28,16 @@ export function timeAgo(dateStr: string): string {
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`
   return `${Math.floor(seconds / 86400)}d ago`
+}
+
+/** Only allow redirects to pages on this site, so a crafted link can't send people elsewhere. */
+export function safeNextPath(next: string | null, fallback = '/rent/feed'): string {
+  if (!next || !next.startsWith('/')) return fallback
+  try {
+    const url = new URL(next, 'http://subly.local')
+    if (url.origin !== 'http://subly.local') return fallback
+    return url.pathname + url.search
+  } catch {
+    return fallback
+  }
 }

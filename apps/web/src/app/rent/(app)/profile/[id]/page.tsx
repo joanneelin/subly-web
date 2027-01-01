@@ -8,8 +8,11 @@ export default async function RenterProfilePage({ params, searchParams }: { para
   const supabase = await createServerClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  const { data: profile } = await supabase.from('profiles').select('*').eq('id', id).single()
-  if (!profile) notFound()
+  // Guests can't read profiles (the database only shows them to signed-in users), just the listing
+  const { data: profile } = user
+    ? await supabase.from('profiles').select('*').eq('id', id).single()
+    : { data: null }
+  if (user && !profile) notFound()
 
   const query = supabase.from('listings').select('*').eq('user_id', id).eq('active', true)
   if (listingId) query.eq('id', listingId)

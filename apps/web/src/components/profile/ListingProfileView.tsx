@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { formatCents, formatDate } from '@/lib/utils'
@@ -11,7 +12,7 @@ import { ReportModal } from '@/components/report/ReportModal'
 import type { Profile, Listing } from '@subletu/types'
 
 interface ListingProfileViewProps {
-  profile: Profile
+  profile: Profile | null
   listing: Listing
   currentUserId?: string
   isOwnProfile: boolean
@@ -35,9 +36,10 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
   const [messagingState, setMessagingState] = useState(false)
 
   const photos = listing.image_urls ?? []
+  const signInHref = `/sign-in?next=${encodeURIComponent(`/rent/profile/${listing.user_id}?listing=${listing.id}`)}`
 
   const handleSave = async () => {
-    if (!currentUserId) { router.push('/sign-in'); return }
+    if (!currentUserId) { router.push(signInHref); return }
     setSavingState(true)
     if (saved) {
       await supabase.from('saves').delete()
@@ -52,13 +54,13 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
   }
 
   const handleMessage = async () => {
-    if (!currentUserId) { router.push('/sign-in'); return }
+    if (!currentUserId) { router.push(signInHref); return }
     setMessagingState(true)
 
     const { data: existing } = await supabase
       .from('threads')
       .select('id')
-      .eq('lister_id', profile.id)
+      .eq('lister_id', listing.user_id)
       .eq('renter_id', currentUserId)
       .maybeSingle()
 
@@ -69,7 +71,7 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
 
     const { data: thread } = await supabase
       .from('threads')
-      .insert({ lister_id: profile.id, renter_id: currentUserId, listing_id: listing.id })
+      .insert({ lister_id: listing.user_id, renter_id: currentUserId, listing_id: listing.id })
       .select('id')
       .single()
 
@@ -200,21 +202,27 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
       )}
 
       {/* Lister info */}
-      <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl mb-6">
-        <div className="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 font-bold text-lg">
-          {profile.full_name?.charAt(0)?.toUpperCase() ?? '?'}
+      {profile ? (
+        <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl mb-6">
+          <div className="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 font-bold text-lg">
+            {profile.full_name?.charAt(0)?.toUpperCase() ?? '?'}
+          </div>
+          <div>
+            <p className="font-semibold text-gray-900">{profile.full_name}</p>
+            <p className="text-xs text-gray-500">{profile.school_year} · {profile.major}</p>
+          </div>
         </div>
-        <div>
-          <p className="font-semibold text-gray-900">{profile.full_name}</p>
-          <p className="text-xs text-gray-500">{profile.school_year} · {profile.major}</p>
-        </div>
-      </div>
+      ) : (
+        <p className="p-4 bg-gray-50 rounded-xl mb-6 text-sm text-gray-600">
+          <Link href={signInHref} className="font-medium text-brand-600 hover:underline">Sign in</Link> to see who&apos;s hosting and send them a message.
+        </p>
+      )}
 
       {/* Actions */}
       {!isOwnProfile && (
         <div className="flex gap-3">
           <Button onClick={handleMessage} loading={messagingState} size="lg" className="flex-1">
-            Message
+            {currentUserId ? 'Message' : 'Sign in to message'}
           </Button>
           <Button onClick={handleSave} loading={savingState} variant="secondary" size="lg">
             {saved ? (
@@ -227,7 +235,7 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
               </svg>
             )}
           </Button>
-          <Button onClick={() => setReportOpen(true)} variant="ghost" size="lg">
+          <Button onClick={() => currentUserId ? setReportOpen(true) : router.push(signInHref)} variant="ghost" size="lg">
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>

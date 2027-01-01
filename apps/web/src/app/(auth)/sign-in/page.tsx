@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { safeNextPath } from '@/lib/utils'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 
@@ -29,7 +30,7 @@ function SignInForm() {
       return
     }
 
-    const next = searchParams.get('next') || '/rent/feed'
+    const next = safeNextPath(searchParams.get('next'))
     router.push(next)
     router.refresh()
   }
