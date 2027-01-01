@@ -32,6 +32,7 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
   const [photoIdx, setPhotoIdx] = useState(0)
   const [saved, setSaved] = useState(isSaved)
   const [savingState, setSavingState] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [reportOpen, setReportOpen] = useState(false)
   const [messagingState, setMessagingState] = useState(false)
 
@@ -41,14 +42,18 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
   const handleSave = async () => {
     if (!currentUserId) { router.push(signInHref); return }
     setSavingState(true)
+    setSaveError('')
     if (saved) {
-      await supabase.from('saves').delete()
+      const { error } = await supabase.from('saves').delete()
         .eq('user_id', currentUserId)
         .eq('saved_listing_id', listing.id)
-      setSaved(false)
+      if (error) setSaveError("We couldn't remove this from your saved listings. Please try again.")
+      else setSaved(false)
     } else {
-      await supabase.from('saves').upsert({ user_id: currentUserId, saved_listing_id: listing.id })
-      setSaved(true)
+      const { error } = await supabase.from('saves').insert({ user_id: currentUserId, saved_listing_id: listing.id })
+      // 23505 means it's already saved, for example from another tab
+      if (error && error.code !== '23505') setSaveError("We couldn't save this listing. Please try again.")
+      else setSaved(true)
     }
     setSavingState(false)
   }
@@ -243,6 +248,7 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
           </Button>
         </div>
       )}
+      {saveError && <p role="alert" className="mt-3 text-sm text-red-600">{saveError}</p>}
 
       <ReportModal
         open={reportOpen}

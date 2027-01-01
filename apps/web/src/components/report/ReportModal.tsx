@@ -20,13 +20,15 @@ export function ReportModal({ open, onClose, listingId, reporterId }: ReportModa
   const [details, setDetails] = useState('')
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!category) return
     setLoading(true)
+    setError('')
 
-    await supabase.from('reports').insert({
+    const { error: reportError } = await supabase.from('reports').insert({
       listing_id: listingId,
       reporter_id: reporterId,
       category,
@@ -35,6 +37,10 @@ export function ReportModal({ open, onClose, listingId, reporterId }: ReportModa
     })
 
     setLoading(false)
+    if (reportError) {
+      setError("Your report didn't send. Please try again.")
+      return
+    }
     setSubmitted(true)
   }
 
@@ -42,6 +48,7 @@ export function ReportModal({ open, onClose, listingId, reporterId }: ReportModa
     setCategory('')
     setDetails('')
     setSubmitted(false)
+    setError('')
     onClose()
   }
 
@@ -54,8 +61,7 @@ export function ReportModal({ open, onClose, listingId, reporterId }: ReportModa
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <p className="font-semibold text-gray-900">Thanks, we'll review this listing.</p>
-          <p className="text-sm text-gray-500 mt-1">Reports are typically reviewed within 24 hours.</p>
+          <p className="font-semibold text-gray-900">Thanks for letting us know.</p>
           <Button className="mt-4" variant="secondary" onClick={handleClose}>Close</Button>
         </div>
       ) : (
@@ -85,6 +91,8 @@ export function ReportModal({ open, onClose, listingId, reporterId }: ReportModa
             onChange={(e) => setDetails(e.target.value)}
             rows={3}
           />
+
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
           <div className="flex gap-3">
             <Button type="button" variant="secondary" onClick={handleClose} className="flex-1">
