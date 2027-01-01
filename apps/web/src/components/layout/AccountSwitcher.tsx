@@ -33,12 +33,13 @@ export function AccountSwitcher({ name, email, currentPortal, hasOtherPortal }: 
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all w-full"
         title="Account menu"
+        aria-label="Account menu"
       >
         <div className="w-7 h-7 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
           {name ? name[0].toUpperCase() : '?'}
         </div>
-        <span className="truncate">{name || 'Account'}</span>
-        <svg className="w-4 h-4 ml-auto shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <span className="hidden md:inline truncate">{name || 'Account'}</span>
+        <svg className="hidden md:block w-4 h-4 ml-auto shrink-0 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
         </svg>
       </button>
@@ -49,7 +50,7 @@ export function AccountSwitcher({ name, email, currentPortal, hasOtherPortal }: 
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
 
           {/* Popup */}
-          <div className="absolute bottom-full left-0 right-0 mb-2 bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden z-50">
+          <div className="absolute bottom-full right-0 w-64 md:left-0 md:w-auto mb-2 bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden z-50">
             {/* Account info */}
             <div className="px-4 py-3 border-b border-gray-100">
               <div className="flex items-center gap-3">

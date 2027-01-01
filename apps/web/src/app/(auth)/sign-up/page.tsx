@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { authErrorMessage } from '@/lib/authErrors'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 
@@ -33,33 +34,23 @@ export default function SignUpPage() {
 
     setLoading(true)
 
-    let data: any = null
-    let signUpError: any = null
-    try {
-      const res = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/`,
-        },
-      })
-      data = res.data
-      signUpError = res.error
-    } catch (err: any) {
-      setLoading(false)
-      setError('Network error: ' + (err?.message ?? String(err)) + ' | URL: ' + process.env.NEXT_PUBLIC_SUPABASE_URL)
-      return
-    }
+    const { data, error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/`,
+      },
+    })
 
     setLoading(false)
 
     if (signUpError) {
-      setError('Supabase error ' + signUpError.status + ': ' + signUpError.message + ' | ' + JSON.stringify(signUpError))
+      setError(authErrorMessage(signUpError))
       return
     }
 
     // If email confirmation is disabled, session is set immediately — go straight to onboarding
-    if (data?.session) {
+    if (data.session) {
       router.push('/rent/onboarding')
       return
     }
@@ -79,6 +70,7 @@ export default function SignUpPage() {
           <h2 className="text-xl font-bold text-gray-900 mb-2">Check your email</h2>
           <p className="text-gray-600 mb-6">
             We sent a verification link to <strong>{email}</strong>. Click it to activate your account.
+            If you already have an account, sign in instead.
           </p>
           <Link href="/sign-in" className="text-brand-600 hover:underline text-sm font-medium">
             Back to sign in

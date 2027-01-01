@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { formatCents } from '@/lib/utils'
+import { formatCents, formatDate } from '@/lib/utils'
 import { Badge } from '@/components/ui/Badge'
 import type { FeedRenter } from '@subletu/types'
 
@@ -29,7 +29,7 @@ export function RenterCard({ renter }: RenterCardProps) {
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
               <span className="text-3xl font-bold text-brand-400">
-                {profile?.full_name?.charAt(0)?.toUpperCase() ?? '?'}
+                {profile?.full_name?.charAt(0)?.toUpperCase() || '?'}
               </span>
             </div>
           )}
@@ -42,8 +42,8 @@ export function RenterCard({ renter }: RenterCardProps) {
 
         {/* Info */}
         <div className="p-3">
-          <p className="font-semibold text-gray-900 truncate">{profile?.full_name ?? 'Student'}</p>
-          <p className="text-xs text-gray-500">{profile?.school_year} · {profile?.major}</p>
+          <p className="font-semibold text-gray-900 truncate">{profile?.full_name || 'Student'}</p>
+          <p className="text-xs text-gray-500">{[profile?.school_year, profile?.major].filter(Boolean).join(' · ')}</p>
           <div className="mt-2">
             <span className="text-sm font-medium text-gray-700">
               {formatCents(renter.rent_min)}–{formatCents(renter.rent_max)}/mo
@@ -51,7 +51,7 @@ export function RenterCard({ renter }: RenterCardProps) {
           </div>
           {renter.move_in_earliest && (
             <p className="text-xs text-gray-400 mt-1">
-              Move-in from {new Date(renter.move_in_earliest).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+              Move-in from {formatDate(renter.move_in_earliest)}
             </p>
           )}
           {renter.bio && (

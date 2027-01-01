@@ -13,7 +13,7 @@ export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   const isAuthPath = AUTH_PATHS.some((p) => pathname.startsWith(p))
   const isGuestPath = GUEST_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
-  const isPublic = pathname === '/' || isAuthPath || isGuestPath
+  const isPublic = pathname === '/' || pathname === '/reset-password' || isAuthPath || isGuestPath
 
   // Unauthenticated user trying to access protected route
   if (!user && !isPublic) {

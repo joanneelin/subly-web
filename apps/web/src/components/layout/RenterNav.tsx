@@ -93,7 +93,7 @@ export function RenterNav({ name, email, hasHostAccount }: RenterNavProps) {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex flex-col items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all',
+                'flex flex-col items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all',
                 pathname.startsWith(item.href) ? 'text-brand-700' : 'text-gray-500'
               )}
             >

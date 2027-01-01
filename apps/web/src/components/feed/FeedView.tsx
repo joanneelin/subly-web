@@ -82,6 +82,16 @@ export function FeedView({ profile, isLister, isGuest = false, fixedTab }: FeedV
         })
         data = res.data ?? []
         error = res.error
+
+        // The feed only returns preferences, so look up who each renter is
+        if (data.length > 0) {
+          const { data: people } = await supabase
+            .from('profiles')
+            .select('id, full_name, school_year, major, avatar_url')
+            .in('id', data.map((r) => r.user_id))
+          const byId = new Map((people ?? []).map((p) => [p.id, p]))
+          data = data.map((r) => ({ ...r, profiles: byId.get(r.user_id) ?? null }))
+        }
       }
     }
 

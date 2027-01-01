@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { formatCents } from '@/lib/utils'
+import { formatCents, formatDate } from '@/lib/utils'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { AMENITIES, GENDER_ENVIRONMENTS } from '@subletu/config'
@@ -64,7 +64,7 @@ export function RenterProfileView({ profile, renterPrefs, currentUserId, isOwnPr
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-gray-900">{profile.full_name}</h1>
           </div>
-          <p className="text-gray-500 mt-0.5">{profile.school_year} · {profile.major}</p>
+          <p className="text-gray-500 mt-0.5">{[profile.school_year, profile.major].filter(Boolean).join(' · ')}</p>
         </div>
       </div>
 
@@ -83,8 +83,8 @@ export function RenterProfileView({ profile, renterPrefs, currentUserId, isOwnPr
             <div className="bg-gray-50 rounded-xl p-4 mb-4">
               <h3 className="text-sm font-semibold text-gray-700 mb-2">Availability</h3>
               <p className="text-sm text-gray-600">
-                {new Date(renterPrefs.move_in_earliest).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
-                {renterPrefs.move_out_latest && ` – ${new Date(renterPrefs.move_out_latest).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`}
+                {formatDate(renterPrefs.move_in_earliest)}
+                {renterPrefs.move_out_latest && ` – ${formatDate(renterPrefs.move_out_latest)}`}
               </p>
             </div>
           )}

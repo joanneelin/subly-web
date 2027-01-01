@@ -89,13 +89,14 @@ export function SettingsView({ profile, renterPrefs, listings: initialListings, 
     { id: 'listings', label: 'Listings' },
   ]
   const TABS = allowedTabs ? ALL_TABS.filter((t) => allowedTabs.includes(t.id)) : ALL_TABS
+  const onlyListings = TABS.length === 1 && TABS[0].id === 'listings'
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Settings</h1>
+      <h1 className="text-2xl font-bold text-gray-900 mb-6">{onlyListings ? 'My listings' : 'Settings'}</h1>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200 mb-6">
+      {TABS.length > 1 && <div className="flex border-b border-gray-200 mb-6">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -109,7 +110,7 @@ export function SettingsView({ profile, renterPrefs, listings: initialListings, 
             {t.label}
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* Profile tab */}
       {tab === 'profile' && (

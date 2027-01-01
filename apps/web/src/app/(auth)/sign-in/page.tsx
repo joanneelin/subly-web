@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { authErrorMessage } from '@/lib/authErrors'
 import { safeNextPath } from '@/lib/utils'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
@@ -26,7 +27,7 @@ function SignInForm() {
     setLoading(false)
 
     if (signInError) {
-      setError('Invalid email or password.')
+      setError(authErrorMessage(signInError))
       return
     }
 

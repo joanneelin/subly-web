@@ -62,7 +62,7 @@ export default async function LandingPage() {
             </div>
             <h2 className="text-xl font-bold text-gray-900 mb-2">Find a sublet</h2>
             <p className="text-sm text-gray-500 leading-relaxed">
-              Browse verified listings near campus, matched to your dates and budget.
+              Browse listings near campus, matched to your dates and budget.
             </p>
             <div className="mt-4 text-sm font-semibold text-brand-600 group-hover:underline">
               Browse listings →
@@ -80,7 +80,7 @@ export default async function LandingPage() {
             </div>
             <h2 className="text-xl font-bold text-gray-900 mb-2">List your place</h2>
             <p className="text-sm text-gray-500 leading-relaxed">
-              Post your sublet and connect with verified student renters.
+              Post your sublet and connect with student renters.
             </p>
             <div className="mt-4 text-sm font-semibold text-green-600 group-hover:underline">
               List now →
