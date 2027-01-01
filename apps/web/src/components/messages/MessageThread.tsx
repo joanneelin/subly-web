@@ -57,7 +57,8 @@ export function MessageThread({ thread, initialMessages, currentUserId, otherUse
       .single()
 
     if (!error && data) {
-      setMessages((prev) => [...prev, data])
+      // The live update can arrive first
+      setMessages((prev) => prev.some((m) => m.id === data.id) ? prev : [...prev, data])
       setBody('')
     }
     setSending(false)

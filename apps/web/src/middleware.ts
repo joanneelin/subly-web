@@ -3,6 +3,9 @@ import { createMiddlewareClient } from '@/lib/supabase/middleware'
 
 const AUTH_PATHS = ['/sign-in', '/sign-up', '/forgot-password', '/verify-email']
 
+// Links in sign-up and password emails land here, signed in or not
+const EMAIL_LINK_PATHS = ['/confirm', '/reset-password']
+
 // Anyone can browse listings. Messaging, saving and hosting still need an account.
 const GUEST_PATHS = ['/rent/feed', '/rent/profile']
 
@@ -13,7 +16,7 @@ export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   const isAuthPath = AUTH_PATHS.some((p) => pathname.startsWith(p))
   const isGuestPath = GUEST_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
-  const isPublic = pathname === '/' || pathname === '/reset-password' || isAuthPath || isGuestPath
+  const isPublic = pathname === '/' || EMAIL_LINK_PATHS.includes(pathname) || isAuthPath || isGuestPath
 
   // Unauthenticated user trying to access protected route
   if (!user && !isPublic) {
