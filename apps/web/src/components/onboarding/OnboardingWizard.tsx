@@ -8,7 +8,9 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import type { UnitType, Amenity } from '@subletu/types'
+import { GenderSelect } from '@/components/profile/GenderSelect'
+import { saveGender } from '@/lib/gender'
+import type { UnitType, Amenity, Gender } from '@subletu/types'
 
 const RENTER_STEPS = ['Basic Info', 'Preferences', 'Review']
 const LISTER_STEPS = ['Basic Info', 'Done']
@@ -29,6 +31,7 @@ export function OnboardingWizard() {
     major: '',
   })
 
+  const [gender, setGender] = useState<Gender | ''>('')
   const [renterPrefs, setRenterPrefs] = useState({
     rent_min: 50000,
     rent_max: 200000,
@@ -99,7 +102,9 @@ export function OnboardingWizard() {
         move_out_latest: renterPrefs.move_out_latest || null,
       })
 
-    if (prefError) { setError(prefError.message); setLoading(false); return }
+    const genderError = prefError ? null : await saveGender(supabase, user.id, gender)
+    const saveError = prefError ?? genderError
+    if (saveError) { setError(saveError.message); setLoading(false); return }
 
     router.push('/rent/feed')
   }
@@ -249,6 +254,7 @@ export function OnboardingWizard() {
                 ))}
               </div>
             </div>
+            <GenderSelect value={gender} onChange={setGender} />
             <Select
               label="Gender environment preference"
               options={GENDER_ENVIRONMENTS.map((g) => ({ value: g.value, label: g.label }))}

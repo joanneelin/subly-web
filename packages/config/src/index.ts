@@ -28,6 +28,12 @@ export const GENDER_PREFERENCES = [
   { value: 'nonbinary', label: 'Non-binary preferred' },
 ] as const
 
+export const GENDERS = [
+  { value: 'female', label: 'Woman' },
+  { value: 'male', label: 'Man' },
+  { value: 'nonbinary', label: 'Non-binary' },
+] as const
+
 export const GENDER_ENVIRONMENTS = [
   { value: 'coed', label: 'Co-ed' },
   { value: 'single', label: 'Single gender' },

@@ -8,14 +8,17 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { Badge } from '@/components/ui/Badge'
+import { GenderSelect } from './GenderSelect'
 import { ListingForm } from './ListingForm'
+import { saveGender } from '@/lib/gender'
 import { formatCents, today } from '@/lib/utils'
-import type { Profile, RenterPreferences, Listing, Amenity, UnitType } from '@subletu/types'
+import type { Profile, RenterPreferences, Listing, Amenity, UnitType, Gender, GenderEnvironment } from '@subletu/types'
 
 interface SettingsViewProps {
   profile: Profile | null
   email: string
   renterPrefs: RenterPreferences | null
+  gender?: Gender | null
   listings: Listing[]
   defaultTab?: Tab
   tabs?: Tab[]
@@ -23,7 +26,7 @@ interface SettingsViewProps {
 
 type Tab = 'profile' | 'preferences' | 'listings'
 
-export function SettingsView({ profile, email, renterPrefs, listings: initialListings, defaultTab = 'profile', tabs: allowedTabs }: SettingsViewProps) {
+export function SettingsView({ profile, email, renterPrefs, gender: initialGender, listings: initialListings, defaultTab = 'profile', tabs: allowedTabs }: SettingsViewProps) {
   const supabase = createClient()
   const [tab, setTab] = useState<Tab>(defaultTab)
   const [listings, setListings] = useState(initialListings)
@@ -39,6 +42,7 @@ export function SettingsView({ profile, email, renterPrefs, listings: initialLis
     major: profile?.major ?? '',
   })
 
+  const [gender, setGender] = useState<Gender | ''>(initialGender ?? '')
   const [prefsForm, setPrefsForm] = useState({
     rent_min: renterPrefs?.rent_min ?? 50000,
     rent_max: renterPrefs?.rent_max ?? 200000,
@@ -74,8 +78,9 @@ export function SettingsView({ profile, email, renterPrefs, listings: initialLis
       move_in_earliest: prefsForm.move_in_earliest || null,
       move_out_latest: prefsForm.move_out_latest || null,
     }, { onConflict: 'user_id' })
+    const failed = error ?? await saveGender(supabase, profile.id, gender)
     setSaving(false)
-    if (error) setSaveError(error.message)
+    if (failed) setSaveError(failed.message)
     else setSuccess(true)
   }
 
@@ -201,11 +206,12 @@ export function SettingsView({ profile, email, renterPrefs, listings: initialLis
               ))}
             </div>
           </div>
+          <GenderSelect value={gender} onChange={setGender} />
           <Select
             label="Gender environment"
             options={GENDER_ENVIRONMENTS.map((g) => ({ value: g.value, label: g.label }))}
             value={prefsForm.gender_env}
-            onChange={(e) => setPrefsForm((p) => ({ ...p, gender_env: e.target.value }))}
+            onChange={(e) => setPrefsForm((p) => ({ ...p, gender_env: e.target.value as GenderEnvironment }))}
           />
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Must-have amenities</label>

@@ -4,6 +4,8 @@ export type UnitType = 'studio' | '1br' | '2br' | '3br'
 
 export type GenderPreference = 'any' | 'female' | 'male' | 'nonbinary'
 
+export type Gender = 'female' | 'male' | 'nonbinary'
+
 export type GenderEnvironment = 'coed' | 'single' | 'no_preference'
 
 export type SchoolYear = 'Freshman' | 'Sophomore' | 'Junior' | 'Senior' | 'Graduate' | 'Other'
@@ -61,6 +63,7 @@ export interface Listing {
   house_rules: HouseRules
   image_urls: string[]
   active: boolean
+  is_demo: boolean
   created_at: string
 }
 

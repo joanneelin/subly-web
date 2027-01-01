@@ -138,6 +138,12 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
         </div>
       )}
 
+      {listing.is_demo && (
+        <p className="mb-4 rounded-xl border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
+          <strong>Demo listing.</strong> This place is made up to show how Subly works, so it isn&apos;t available to rent.
+        </p>
+      )}
+
       {/* Title & price */}
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>

@@ -47,6 +47,11 @@ export function ListingCard({ listing }: ListingCardProps) {
               </svg>
             </div>
           )}
+          {listing.is_demo && (
+            <div className="absolute top-2 left-2 bg-gray-900/80 rounded-full px-2 py-0.5 text-xs font-semibold text-white">
+              Demo
+            </div>
+          )}
           {matchPct > 0 && (
             <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-full px-2 py-0.5 text-xs font-semibold text-brand-700">
               {matchPct}% match

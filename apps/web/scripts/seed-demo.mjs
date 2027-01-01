@@ -158,7 +158,7 @@ for (const d of DEMO) {
 
   const { data: l, error: lErr } = await supabase
     .from('listings')
-    .insert({ ...d.listing, image_urls, user_id: id, active: true })
+    .insert({ ...d.listing, image_urls, user_id: id, active: true, is_demo: true })
     .select('id, title')
     .single()
   if (lErr) throw lErr

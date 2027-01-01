@@ -32,9 +32,11 @@ Each listing gets a score from 0 to 100%, worked out in the database (`get_rente
 |---|---|
 | Rent is within the renter's budget | 30% |
 | How much of the renter's stay the lease covers | 25% |
-| Gender preference | 20% |
+| The listing's gender rule suits the renter | 20% |
 | Unit type | 15% |
 | Furnished and pet friendly, if the renter asked for them | 10% |
+
+Renters can give their gender so places for women or men only are scored properly. It's optional, and hosts can't see it.
 
 The best matches come first, and sublets that have ended are hidden. Hosts get a similar ranking of renters (`get_lister_feed`).
 
@@ -65,3 +67,5 @@ You need Node 20 or newer and a [Supabase](https://supabase.com) project.
    cd apps/web && node --env-file=.env.local scripts/seed-demo.mjs
    ```
 5. From the main folder, run `npm run dev` and open http://localhost:3000.
+
+`npm test` runs the migrations in an in-memory Postgres and checks the match scores.
