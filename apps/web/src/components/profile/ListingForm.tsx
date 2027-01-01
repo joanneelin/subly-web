@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
+import { PhotoPicker, type ListingPhoto } from './PhotoPicker'
+import { uploadPhoto, deletePhotos } from '@/lib/photos'
 import type { Listing } from '@subletu/types'
 
 interface ListingFormProps {
@@ -19,6 +21,8 @@ export function ListingForm({ userId, listing, onSuccess }: ListingFormProps) {
   const supabase = createClient()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const [photos, setPhotos] = useState<ListingPhoto[]>(() => (listing?.image_urls ?? []).map((url) => ({ url })))
 
   const [form, setForm] = useState({
     title: listing?.title ?? '',
@@ -47,6 +51,26 @@ export function ListingForm({ userId, listing, onSuccess }: ListingFormProps) {
     setError(null)
     setSaving(true)
 
+    // Upload new photos first, keeping them in the order shown
+    const uploaded: string[] = []
+    const image_urls: string[] = []
+    try {
+      for (const photo of photos) {
+        if (photo.file) {
+          const url = await uploadPhoto(supabase, userId, photo.file)
+          uploaded.push(url)
+          image_urls.push(url)
+        } else {
+          image_urls.push(photo.url)
+        }
+      }
+    } catch (e) {
+      await deletePhotos(supabase, userId, uploaded)
+      setSaving(false)
+      setError(e instanceof Error ? e.message : "Couldn't upload your photos. Please try again.")
+      return
+    }
+
     const payload = {
       user_id: userId,
       title: form.title,
@@ -69,6 +93,7 @@ export function ListingForm({ userId, listing, onSuccess }: ListingFormProps) {
         guests: form.guests,
         quiet_hours: form.quiet_hours || null,
       },
+      image_urls,
       active: true,
     }
 
@@ -81,8 +106,14 @@ export function ListingForm({ userId, listing, onSuccess }: ListingFormProps) {
       data = res.data; err = res.error
     }
 
+    if (err) {
+      await deletePhotos(supabase, userId, uploaded)
+      setSaving(false)
+      setError(err.message)
+      return
+    }
+    await deletePhotos(supabase, userId, (listing?.image_urls ?? []).filter((url) => !image_urls.includes(url)))
     setSaving(false)
-    if (err) { setError(err.message); return }
     onSuccess(data)
   }
 
@@ -110,10 +141,12 @@ export function ListingForm({ userId, listing, onSuccess }: ListingFormProps) {
 
       <div className="grid grid-cols-2 gap-4">
         <Input label="Available from" type="date" value={form.start_date} onChange={(e) => setForm((p) => ({ ...p, start_date: e.target.value }))} required />
-        <Input label="Available until" type="date" value={form.end_date} onChange={(e) => setForm((p) => ({ ...p, end_date: e.target.value }))} required />
+        <Input label="Available until" type="date" min={form.start_date} value={form.end_date} onChange={(e) => setForm((p) => ({ ...p, end_date: e.target.value }))} required />
       </div>
 
       <Input label="Address" placeholder="123 Main St, Philadelphia, PA" value={form.address} onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))} required />
+
+      <PhotoPicker photos={photos} onChange={setPhotos} />
 
       <div className="flex flex-wrap gap-4 text-sm">
         {[

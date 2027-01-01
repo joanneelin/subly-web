@@ -41,3 +41,8 @@ export function safeNextPath(next: string | null, fallback = '/rent/feed'): stri
     return fallback
   }
 }
+
+/** Today as YYYY-MM-DD, to compare with lease dates. */
+export function today(): string {
+  return new Date().toISOString().slice(0, 10)
+}

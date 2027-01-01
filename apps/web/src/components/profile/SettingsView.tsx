@@ -9,7 +9,7 @@ import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { Badge } from '@/components/ui/Badge'
 import { ListingForm } from './ListingForm'
-import { formatCents } from '@/lib/utils'
+import { formatCents, today } from '@/lib/utils'
 import type { Profile, RenterPreferences, Listing, Amenity, UnitType } from '@subletu/types'
 
 interface SettingsViewProps {
@@ -67,7 +67,12 @@ export function SettingsView({ profile, renterPrefs, listings: initialListings, 
     setSaving(true)
     setSuccess(false)
     setSaveError(null)
-    const { error } = await supabase.from('renter_preferences').upsert({ user_id: profile.id, ...prefsForm })
+    const { error } = await supabase.from('renter_preferences').upsert({
+      user_id: profile.id,
+      ...prefsForm,
+      move_in_earliest: prefsForm.move_in_earliest || null,
+      move_out_latest: prefsForm.move_out_latest || null,
+    }, { onConflict: 'user_id' })
     setSaving(false)
     if (error) setSaveError(error.message)
     else setSuccess(true)
@@ -292,10 +297,13 @@ export function SettingsView({ profile, renterPrefs, listings: initialListings, 
                   <p className="font-semibold text-gray-900">{listing.title || `${listing.unit_type.toUpperCase()} Sublet`}</p>
                   <p className="text-sm text-gray-500">{formatCents(listing.rent)}/mo · {listing.address}</p>
                 </div>
-                <Badge variant={listing.active ? 'success' : 'default'}>
-                  {listing.active ? 'Active' : 'Inactive'}
+                <Badge variant={listing.active && listing.end_date >= today() ? 'success' : 'default'}>
+                  {!listing.active ? 'Inactive' : listing.end_date < today() ? 'Ended' : 'Active'}
                 </Badge>
               </div>
+              {listing.active && listing.end_date < today() && (
+                <p className="mt-2 text-sm text-gray-500">Renters can&apos;t see this because its end date has passed. Edit the dates to show it again.</p>
+              )}
               <div className="flex gap-2 mt-3">
                 <Button
                   size="sm"

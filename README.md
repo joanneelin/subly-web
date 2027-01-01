@@ -19,7 +19,7 @@
 - Save listings, message hosts and report a listing that looks wrong
 
 **As a host**
-- Post and manage sublets
+- Post sublets with photos, and edit or hide them any time
 - See renters ranked by how well they fit your place, and message them
 
 One account can do both, and you can switch between renting and hosting from the menu.
@@ -31,12 +31,12 @@ Each listing gets a score from 0 to 100%, worked out in the database (`get_rente
 | What's compared | Weight |
 |---|---|
 | Rent is within the renter's budget | 30% |
-| Lease dates overlap the renter's dates | 25% |
+| How much of the renter's stay the lease covers | 25% |
 | Gender preference | 20% |
 | Unit type | 15% |
 | Furnished and pet friendly, if the renter asked for them | 10% |
 
-The best matches come first. Hosts get a similar ranking of renters (`get_lister_feed`).
+The best matches come first, and sublets that have ended are hidden. Hosts get a similar ranking of renters (`get_lister_feed`).
 
 ## Built with
 

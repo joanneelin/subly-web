@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import type { Profile } from '@subletu/types'
 import { ListingCard } from './ListingCard'
 import { RenterCard } from './RenterCard'
+import { today } from '@/lib/utils'
 import { FeedFilters, type FeedFilterState } from './FeedFilters'
 import { FEED_PAGE_SIZE } from '@subletu/config'
 
@@ -38,6 +39,7 @@ export function FeedView({ profile, isLister, isGuest = false, fixedTab }: FeedV
         .from('listings')
         .select('*')
         .eq('active', true)
+        .gte('end_date', today())
         .order('created_at', { ascending: false })
         .range(offset, offset + FEED_PAGE_SIZE - 1)
       data = res.data ?? []
@@ -46,7 +48,7 @@ export function FeedView({ profile, isLister, isGuest = false, fixedTab }: FeedV
       // Run both fetches in parallel: own listings (direct table) + everyone else (RPC)
       const [ownRes, rpcRes] = await Promise.all([
         reset
-          ? supabase.from('listings').select('*').eq('user_id', profile.id).eq('active', true)
+          ? supabase.from('listings').select('*').eq('user_id', profile.id).eq('active', true).gte('end_date', today())
           : Promise.resolve({ data: [] as any[] }),
         supabase.rpc('get_renter_feed', {
           p_user_id: profile.id,
