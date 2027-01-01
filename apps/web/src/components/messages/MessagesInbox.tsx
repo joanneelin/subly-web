@@ -44,6 +44,9 @@ export function MessagesInbox({ threads, currentUserId, basePath, portal }: Mess
       .from('threads')
       .select('id')
       .or(`and(lister_id.eq.${profileId},renter_id.eq.${currentUserId}),and(lister_id.eq.${currentUserId},renter_id.eq.${profileId})`)
+      // There can be one chat per listing, so open the latest
+      .order('updated_at', { ascending: false })
+      .limit(1)
       .maybeSingle()
 
     if (existing) {

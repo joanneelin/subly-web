@@ -30,6 +30,9 @@ export function RenterProfileView({ profile, renterPrefs, currentUserId, isOwnPr
       .select('id')
       .eq('lister_id', currentUserId)
       .eq('renter_id', profile.id)
+      // There can be one chat per listing, so open the latest
+      .order('updated_at', { ascending: false })
+      .limit(1)
       .maybeSingle()
 
     if (existing) { router.push(`/list/messages/${existing.id}`); return }

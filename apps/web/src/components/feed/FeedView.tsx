@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile } from '@subletu/types'
 import { ListingCard } from './ListingCard'
@@ -25,6 +26,7 @@ export function FeedView({ profile, isLister, isGuest = false, hasPreferences = 
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(true)
+  const [needsListing, setNeedsListing] = useState(false)
   const [filters, setFilters] = useState<FeedFilterState>({ maxPrice: '', unitType: '', genderPolicy: '', maxBudget: '' })
 
   const loadFeed = useCallback(async (reset = false) => {
@@ -73,8 +75,9 @@ export function FeedView({ profile, isLister, isGuest = false, hasPreferences = 
         .eq('user_id', profile.id)
         .eq('active', true)
         .limit(1)
-        .single()
+        .maybeSingle()
 
+      setNeedsListing(!listings)
       if (listings?.id) {
         const res = await supabase.rpc('get_lister_feed', {
           p_user_id: profile.id,
@@ -122,6 +125,9 @@ export function FeedView({ profile, isLister, isGuest = false, hasPreferences = 
     return true
   })
 
+  const isFiltered = Object.values(filters).some(Boolean)
+  const showPostFirst = activeTab === 'lister' && needsListing && !loading
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-6">
       {/* Header */}
@@ -163,7 +169,7 @@ export function FeedView({ profile, isLister, isGuest = false, hasPreferences = 
         )}
       </div>
 
-      <FeedFilters mode={activeTab} filters={filters} onChange={setFilters} />
+      {!showPostFirst && <FeedFilters mode={activeTab} filters={filters} onChange={setFilters} />}
 
       {/* Grid */}
       {loading && items.length === 0 ? (
@@ -172,13 +178,24 @@ export function FeedView({ profile, isLister, isGuest = false, hasPreferences = 
             <div key={i} className="rounded-2xl bg-gray-100 animate-pulse aspect-[3/4]" />
           ))}
         </div>
+      ) : showPostFirst ? (
+        <div className="text-center py-20 text-gray-500">
+          <p className="font-medium text-gray-900">Post a listing first</p>
+          <p className="text-sm mt-1 mb-6">We match renters to your place, so we need an active listing to compare them with.</p>
+          <Link
+            href="/list/dashboard"
+            className="inline-block px-6 py-2.5 text-sm font-medium bg-brand-600 text-white rounded-xl hover:bg-brand-700 transition"
+          >
+            Go to My Listings
+          </Link>
+        </div>
       ) : filteredItems.length === 0 ? (
         <div className="text-center py-20 text-gray-500">
           <svg className="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <p className="font-medium">No results found</p>
-          <p className="text-sm mt-1">Try adjusting your filters or preferences.</p>
+          <p className="font-medium">{isFiltered ? 'No results found' : activeTab === 'renter' ? 'No listings yet' : 'No renters yet'}</p>
+          <p className="text-sm mt-1">{isFiltered ? 'Try adjusting your filters.' : 'Check back soon.'}</p>
         </div>
       ) : (
         <>

@@ -62,6 +62,7 @@ export function ListingProfileView({ profile, listing, currentUserId, isOwnProfi
       .select('id')
       .eq('lister_id', listing.user_id)
       .eq('renter_id', currentUserId)
+      .eq('listing_id', listing.id)
       .maybeSingle()
 
     if (existing) {
