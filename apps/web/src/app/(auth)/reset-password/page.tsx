@@ -17,8 +17,18 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Supabase signs the person in from the emailed link before getSession resolves
+  // The emailed link carries a one-time token. It's only used when the form is sent, because
+  // school email filters open links to scan them and would use it up first.
+  const [token, setToken] = useState<string | null>(null)
+
   useEffect(() => {
+    const emailed = new URLSearchParams(window.location.search).get('token_hash')
+    if (emailed) {
+      setToken(emailed)
+      setStatus('ready')
+      return
+    }
+    // Older links sign the person in before getSession resolves
     supabase.auth.getSession().then(({ data }) => setStatus(data.session ? 'ready' : 'invalid'))
   }, [supabase])
 
@@ -29,6 +39,16 @@ export default function ResetPasswordPage() {
     if (password !== confirm) { setError('Passwords do not match.'); return }
 
     setLoading(true)
+    if (token) {
+      const { error: tokenError } = await supabase.auth.verifyOtp({ token_hash: token, type: 'recovery' })
+      if (tokenError) {
+        setLoading(false)
+        if (tokenError.code === 'otp_expired') setStatus('invalid')
+        else setError(authErrorMessage(tokenError))
+        return
+      }
+      setToken(null) // Used up, and now signed in, so another try skips this step
+    }
     const { error: updateError } = await supabase.auth.updateUser({ password })
     setLoading(false)
     if (updateError) { setError(authErrorMessage(updateError)); return }
@@ -47,7 +67,7 @@ export default function ResetPasswordPage() {
         {status === 'invalid' && (
           <div className="text-center">
             <p className="text-sm text-gray-600 mb-6">
-              This link has expired or was opened in a different browser from the one you asked for it in.
+              This link has expired or was already used. If you asked for more than one, use the newest email.
             </p>
             <Link href="/forgot-password" className="text-brand-600 hover:underline text-sm font-medium">
               Get a new link

@@ -16,5 +16,9 @@ const MESSAGES: Record<string, string> = {
 
 /** Turns a Supabase sign-in error into something a person can act on. */
 export function authErrorMessage(error: AuthError): string {
+  // Supabase uses one code for both its hourly limit and its short wait between emails
+  if (error.code === 'over_email_send_rate_limit' && /after \d+ seconds?/.test(error.message)) {
+    return 'We just sent you an email. Please wait a minute before asking for another.'
+  }
   return MESSAGES[error.code ?? ''] ?? 'Something went wrong. Check your connection and try again.'
 }
