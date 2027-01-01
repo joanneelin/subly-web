@@ -74,9 +74,3 @@ You need Node 20 or newer and a [Supabase](https://supabase.com) project.
    cd apps/web && node --env-file=.env.local scripts/seed-demo.mjs
    ```
 5. From the main folder, run `npm run dev` and open http://localhost:3000.
-
-## Not done yet
-
-- The dates part of the match score doesn't work yet for renters who enter their dates. The score needs a move-in and move-out range, and the forms only ask for one end of each.
-- Hosts can't upload photos from the site. The demo listings' photos come from the demo script.
-- Sign-up accepts any email address. `packages/config` has a setting to limit it to school emails.
